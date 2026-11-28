@@ -17,11 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate delegated host actions and credential operator
+      - name: Validate canonical native GHXD operator
         run: |
-          bash -n local/ghxd/operator.sh local/ghxd/host-operator.sh local/ghxd/test-source-generation.sh
+          bash -n local/ghxd/operator.sh local/ghxd/native-operator.sh local/ghxd/architecture-check.sh local/ghxd/test-source-generation.sh
           sh -n local/ghxd/activate-source-generation.sh local/ghxd/select-source-path.sh
-          for action in local/ghxd/host-actions/*.sh; do bash -n "$action"; done
+          bash local/ghxd/architecture-check.sh
       - name: Validate dated and immutable GitHub sources
         run: |
           python3 local/ghxd/test-source-version.py
