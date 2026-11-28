@@ -1,6 +1,6 @@
 # Smoke canonical execution contract (2026-11-16)
 
-Status: design requirement for new changes; host-operated GHXD compatibility is still present and native execution **has not been live-qualified**. Read `SMOKE_IDIOMS.md`, `docs/composition-contract-v20261115.md` and this file before changing GHXD.
+Status: host-operated GHXD compatibility was removed on the architecture-cleanup branch. Native GHXD static and fail-closed checks passed on ARM64; authenticated live execution **has not been qualified**. Read `SMOKE_IDIOMS.md`, `docs/composition-contract-v20261115.md` and this file before changing GHXD.
 
 ## Ownership and entrypoint
 
@@ -12,7 +12,7 @@ Canonical target: Agni selects an exact Smoke SHA and invokes a Nix-Alpine `#ghx
 
 ## Explicitly denied new patterns
 
-- **DENY** new `local/*/host-actions`, host `project-host-run`, `host-operator.sh` callers, macOS Podman sidecars, or ad hoc tar uploads as source authority. Existing GHXD code is quarantine-only until native qualification passes.
+- **DENY** new `local/*/host-actions`, host `project-host-run`, `host-operator.sh` callers, macOS Podman sidecars, or ad hoc tar uploads as source authority. Native GHXD remains blocked from production promotion until live qualification passes.
 - **DENY** credentials or private keys in `/nix/store`, Nix build environment, source archives, command line output and logs.
 - **DENY** mutable branch/tag resolution as final execution identity; commit SHA must be verified before and after materialization.
 - **DENY** multiple concurrently writable credential controllers or unconditional refresh loops; acquire a single writer, tolerate invalidation races with reread-latest and bounded retry.
