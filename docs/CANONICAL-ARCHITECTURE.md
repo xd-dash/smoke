@@ -19,6 +19,10 @@ Canonical target: Agni selects an exact Smoke SHA and invokes a Nix-Alpine `#ghx
 - **DENY** a broad Podman socket or privileged container as a solution to mount access, and do not silently assume UID or SELinux labels.
 - **DENY** static string matching as a substitute for an observed live grant, credential or source-sync test.
 
+## Native GHXD operator actions
+
+The single native Nix-Alpine entrypoint supports `bootstrap`, `auth-start`, `auth-finish`, `auth-refresh`, and `source-sync`. The initial device authorization requires an explicit operator/browser approval; it must not be automated through a host-side compatibility dispatcher. Each action requires the trusted Linux owner and the declared grants. Static grant-denial tests are not evidence of successful authenticated refresh or source synchronization.
+
 ## Native GHXD live acceptance
 
 On a disposable, independently bootstrapped Nix-Alpine owner, inspect/read/write the three declared GHXD volumes; verify UID/GID and SELinux denial from an unauthorized principal. Test the precise declared security model: writable secret grant to the selected trusted owner is a deliberate change from the sidecar isolation boundary.
