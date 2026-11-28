@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 umask 077
 
-action="${1:?Select source-sync or auth-refresh}"
-case "$action" in source-sync|auth-refresh) ;; *) echo "Unsupported native GHXD action" >&2; exit 2;; esac
+action="${1:?Select bootstrap, auth-start, auth-finish, auth-refresh or source-sync}"
+case "$action" in bootstrap|auth-start|auth-finish|source-sync|auth-refresh) ;; *) echo "Unsupported native GHXD action" >&2; exit 2;; esac
 [[ "$(uname -s)" == Linux && "$(id -u)" == 1000 ]] || exit 2
 [[ -n "${SMOKE_GHXD_BINARY:-}" && "$SMOKE_GHXD_BINARY" == /nix/store/*-smoke && -x "$SMOKE_GHXD_BINARY" ]] || exit 2
 [[ -d /workspaces && -w /workspaces ]] || exit 2
@@ -24,10 +24,10 @@ export HOME="$grants/ghxd-home" SMOKE_GHXD_NATIVE=1
 source_root="$grants/ghxd-workspaces"
 operator="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/operator.sh"
 
-if [[ "$action" == auth-refresh ]]; then
+if [[ "$action" == bootstrap || "$action" == auth-start || "$action" == auth-finish || "$action" == auth-refresh ]]; then
   [[ $# == 1 ]] || exit 2
-  bash "$operator" auth-refresh
-  echo 'SMOKE_GHXD_NATIVE=passed action=auth-refresh execution=nix-alpine'
+  bash "$operator" "$action"
+  echo "SMOKE_GHXD_NATIVE=passed action=$action execution=nix-alpine"
   exit 0
 fi
 
