@@ -11,7 +11,8 @@ if compgen -G "$root/local/ghxd/host-actions/*.sh" >/dev/null; then
 fi
 grep -Fq 'GIT_TERMINAL_PROMPT=0' "$root/local/ghxd/operator.sh"
 grep -Fq 'ghxd-native = pkgs.writeShellApplication' "$root/flake.nix"
-grep -Fq 'SMOKE_GHXD_NATIVE=passed action=source-sync execution=nix-alpine' "$root/local/ghxd/native-operator.sh"
+grep -Fq 'SMOKE_GHXD_NATIVE=passed action=$action execution=nix-alpine' "$root/local/ghxd/native-operator.sh"
+grep -Fq 'bootstrap|auth-start|auth-finish|source-sync|auth-refresh' "$root/local/ghxd/native-operator.sh"
 grep -Fq 'GHXD_WORKSPACE_SYNC=passed' "$root/local/ghxd/native-operator.sh"
 grep -Fq 'SMOKE_GHXD_NATIVE:-0' "$root/local/ghxd/operator.sh"
 ! grep -Fq 'podman ' "$root/local/ghxd/native-operator.sh"
