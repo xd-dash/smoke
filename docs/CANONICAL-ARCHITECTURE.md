@@ -21,6 +21,8 @@ Canonical target: Agni selects an exact Smoke SHA and invokes a Nix-Alpine `#ghx
 
 ## Native GHXD operator actions
 
+The retired `credential-runtime-adapter` flake package and standalone non-native operator mode have been deleted. The native operator holds a nonblocking Linux `flock` on the trusted secret-grant directory across credential and source operations. If the backing filesystem does not support advisory locking, qualification must fail closed; do not substitute an unlocked execution path. This fence covers cooperative native operators, not arbitrary external writers.
+
 The single native Nix-Alpine entrypoint supports `bootstrap`, `auth-start`, `auth-finish`, `auth-refresh`, and `source-sync`. The initial device authorization requires an explicit operator/browser approval; it must not be automated through a host-side compatibility dispatcher. Each action requires the trusted Linux owner and the declared grants. Static grant-denial tests are not evidence of successful authenticated refresh or source synchronization.
 
 ## Native GHXD live acceptance
