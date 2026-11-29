@@ -20,6 +20,12 @@ for name in ghxd-secret ghxd-home ghxd-workspaces; do
     exit 1
   }
 done
+# Serialize credential mutation and source generations across all native GHXD actions.
+exec 9>"$grants/ghxd-secret/.native-operator.lock"
+if ! flock -n 9; then
+  echo 'SMOKE_GHXD_NATIVE=blocked reason=owner-busy' >&2
+  exit 1
+fi
 export HOME="$grants/ghxd-home" SMOKE_GHXD_NATIVE=1
 source_root="$grants/ghxd-workspaces"
 operator="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/operator.sh"
