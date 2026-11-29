@@ -21,7 +21,7 @@ for name in ghxd-secret ghxd-home ghxd-workspaces; do
   }
 done
 # Serialize credential mutation and source generations across all native GHXD actions.
-exec 9>"$grants/ghxd-secret/.native-operator.lock"
+exec 9<"$grants/ghxd-secret"
 if ! flock -n 9; then
   echo 'SMOKE_GHXD_NATIVE=blocked reason=owner-busy' >&2
   exit 1
