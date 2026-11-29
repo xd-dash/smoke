@@ -6,20 +6,14 @@ mode="${1:?Expected bootstrap, auth-start, auth-finish, auth-refresh or source-s
 smoke="${SMOKE_GHXD_BINARY:?Select native Smoke binary from Nix store}"
 [[ "$smoke" =~ ^/nix/store/[a-z0-9]{32}-smoke$ && -x "$smoke" ]] || exit 2
 [[ "$(uname -s)" == Linux && "$(id -u)" == 1000 ]] || exit 2
-case "${SMOKE_GHXD_NATIVE:-0}" in
-  0)
-    [[ "$HOME" == /home/ghxd && -d "$HOME" && -w "$HOME" ]] || exit 2
-    credentials=/run/smoke/ghxd
-    source_root=/data/ghxd
-    ;;
-  1)
-    [[ "$HOME" == /run/nix-xd/mounts/ghxd-home && -d "$HOME" && -w "$HOME" ]] || exit 2
-    credentials=/run/nix-xd/mounts/ghxd-secret
-    source_root=/run/nix-xd/mounts/ghxd-workspaces
-    [[ -d "$source_root" && -w "$source_root" ]] || exit 2
-    ;;
-  *) echo 'Invalid native GHXD mode' >&2; exit 2 ;;
-esac
+[[ "${SMOKE_GHXD_NATIVE:-0}" == 1 ]] || {
+  echo 'GHXD=blocked reason=native-execution-required' >&2
+  exit 2
+}
+[[ "$HOME" == /run/nix-xd/mounts/ghxd-home && -d "$HOME" && -w "$HOME" ]] || exit 2
+credentials=/run/nix-xd/mounts/ghxd-secret
+source_root=/run/nix-xd/mounts/ghxd-workspaces
+[[ -d "$source_root" && -w "$source_root" ]] || exit 2
 [[ -d "$credentials" && -r "$credentials" ]] || exit 2
 if [[ "$mode" != source-sync ]]; then
   [[ -w "$credentials" ]] || exit 2
