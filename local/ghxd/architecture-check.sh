@@ -3,7 +3,9 @@ set -Eeuo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 test -s "$root/docs/composition-contract-v20261115.md"
 grep -Fq 'transitional adapters' "$root/docs/composition-contract-v20261115.md"
-grep -Fq 'exec ${pkgs.bash}/bin/bash ${./local/ghxd/operator.sh}' "$root/flake.nix"
+grep -Fq 'exec ${pkgs.bash}/bin/bash ${./local/ghxd}/native-operator.sh' "$root/flake.nix"
+! grep -Fq 'credential-runtime-adapter' "$root/flake.nix"
+grep -Fq 'native-execution-required' "$root/local/ghxd/operator.sh"
 test ! -e "$root/local/ghxd/host-operator.sh"
 if compgen -G "$root/local/ghxd/host-actions/*.sh" >/dev/null; then
   echo 'SMOKE_ARCHITECTURE_CHECK=failed reason=legacy-host-actions-restored' >&2
