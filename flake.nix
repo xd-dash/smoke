@@ -10,13 +10,6 @@
         let
           pkgs = import nixpkgs { inherit system; };
           smokeSource = ./.;
-          operator = pkgs.writeShellApplication {
-            name = "smoke-credential-runtime-adapter";
-            runtimeInputs = with pkgs; [ go_1_26 git sops age python3 coreutils gnutar gnugrep ];
-            text = ''
-              exec ${pkgs.bash}/bin/bash ${./local/ghxd/operator.sh} "$@"
-            '';
-          };
           builder = pkgs.writeShellApplication {
             name = "smoke-source-build";
             runtimeInputs = with pkgs; [ go_1_26 git coreutils nix ];
@@ -37,7 +30,6 @@
             '';
           };
         in {
-          credential-runtime-adapter = operator;
           source-build = builder;
           ghxd-native = pkgs.writeShellApplication {
             name = "smoke-ghxd-native";
