@@ -52,6 +52,7 @@
               export SMOKE_GHXD_NATIVE_OPERATOR="${self.packages.${system}.ghxd-native}/bin/smoke-ghxd-native"
               exec ${pkgs.bash}/bin/bash ${./local/ghxd}/native-qualify.sh "$@"
             '';
+          };
         });
       apps = eachSystem (system: {
         source-build = {
