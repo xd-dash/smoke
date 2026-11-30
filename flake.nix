@@ -44,6 +44,14 @@
               exec ${pkgs.bash}/bin/bash ${./local/ghxd}/native-operator.sh "$@"
             '';
           };
+          ghxd-native-qualify = pkgs.writeShellApplication {
+            name = "smoke-ghxd-native-qualify";
+            runtimeInputs = with pkgs; [ bash coreutils gnugrep python3 util-linux ];
+            text = ''
+              set -Eeuo pipefail
+              export SMOKE_GHXD_NATIVE_OPERATOR="${self.packages.${system}.ghxd-native}/bin/smoke-ghxd-native"
+              exec ${pkgs.bash}/bin/bash ${./local/ghxd}/native-qualify.sh "$@"
+            '';
         });
       apps = eachSystem (system: {
         source-build = {
@@ -56,11 +64,7 @@
         };
         ghxd-native-qualify = {
           type = "app";
-          program = "${nixpkgs.legacyPackages.${system}.writeShellScript "smoke-ghxd-native-qualify" ''
-            set -Eeuo pipefail
-            export SMOKE_GHXD_NATIVE_OPERATOR="${self.packages.${system}.ghxd-native}/bin/smoke-ghxd-native"
-            exec ${nixpkgs.legacyPackages.${system}.bash}/bin/bash ${./local/ghxd}/native-qualify.sh "$@"
-          ''}";
+          program = "${self.packages.${system}.ghxd-native-qualify}/bin/smoke-ghxd-native-qualify";
         };
         architecture-check = {
           type = "app";
