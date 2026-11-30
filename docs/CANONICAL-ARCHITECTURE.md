@@ -31,7 +31,7 @@ On a disposable, independently bootstrapped Nix-Alpine owner, inspect/read/write
 
 Confirm: valid SOPS+age state, device authentication availability without logging a token, a successful bounded credential refresh, invalid/stale credential behavior, exact-SHA materialization and revision evidence, wrong SHA and malformed manifest failure, idempotent repeat, clean owner-scoped teardown, and absence of a concurrent host adapter. Each real command must return zero and emit stable evidence; negative cases must return nonzero.
 
-Keep `local/ghxd/host-operator.sh` and `host-actions` quarantined until the above is observed. Once the canonical path is qualified, remove legacy files, old callers and checks requiring their presence in one reviewed transition. Do not present `SMOKE_ARCHITECTURE_CHECK=passed` as live GHXD approval.
+The host operator and host-actions are already retired and must not be restored as fallback paths. `#ghxd-native-qualify` is the Smoke-owned live acceptance harness; grant isolation and owner teardown remain nix.xd-owned. Do not present `SMOKE_ARCHITECTURE_CHECK=passed` as live GHXD approval.
 
 ## Consumer interface and evidence
 
