@@ -54,6 +54,14 @@
           type = "app";
           program = "${self.packages.${system}.ghxd-native}/bin/smoke-ghxd-native";
         };
+        ghxd-native-qualify = {
+          type = "app";
+          program = "${nixpkgs.legacyPackages.${system}.writeShellScript "smoke-ghxd-native-qualify" ''
+            set -Eeuo pipefail
+            export SMOKE_GHXD_NATIVE_OPERATOR="${self.packages.${system}.ghxd-native}/bin/smoke-ghxd-native"
+            exec ${nixpkgs.legacyPackages.${system}.bash}/bin/bash ${./local/ghxd}/native-qualify.sh "$@"
+          ''}";
+        };
         architecture-check = {
           type = "app";
           program = "${nixpkgs.legacyPackages.${system}.writeShellScript "smoke-architecture-check" ''
