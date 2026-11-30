@@ -15,6 +15,9 @@ if compgen -G "$root/local/ghxd/host-actions/*.sh" >/dev/null; then
 fi
 grep -Fq 'GIT_TERMINAL_PROMPT=0' "$root/local/ghxd/operator.sh"
 grep -Fq 'ghxd-native = pkgs.writeShellApplication' "$root/flake.nix"
+grep -Fq 'ghxd-native-qualify = pkgs.writeShellApplication' "$root/flake.nix"
+bash -n "$root/local/ghxd/native-qualify.sh"
+grep -Fq 'SMOKE_GHXD_LIVE_QUALIFICATION=passed' "$root/local/ghxd/native-qualify.sh"
 grep -Fq 'SMOKE_GHXD_NATIVE=passed action=$action execution=nix-alpine' "$root/local/ghxd/native-operator.sh"
 grep -Fq 'bootstrap|auth-start|auth-finish|source-sync|auth-refresh' "$root/local/ghxd/native-operator.sh"
 grep -Fq 'GHXD_WORKSPACE_SYNC=passed' "$root/local/ghxd/native-operator.sh"
