@@ -34,7 +34,10 @@ jobs:
           flake=Path("flake.nix").read_text()
           assert 'smokeSource = ./.;' in flake
           assert 'fetchGit' not in flake
-          assert 'source-build' in flake and 'credential-runtime-adapter' in flake
-          assert 'exec ${pkgs.bash}/bin/bash ${./local/ghxd/operator.sh}' in flake
+          assert 'source-build = builder;' in flake
+          assert 'credential-runtime-adapter' not in flake
+          assert 'ghxd-native = pkgs.writeShellApplication' in flake
+          assert 'ghxd-native-qualify = pkgs.writeShellApplication' in flake
+          assert 'exec ${pkgs.bash}/bin/bash ${./local/ghxd}/native-operator.sh' in flake
           assert not Path("local/ghxd/flake.nix").exists()
           PY
