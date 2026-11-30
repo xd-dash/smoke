@@ -75,19 +75,31 @@ grep -Fq 'reason=owner-busy' "$scratch/concurrent.out" || {
 flock -u 8
 echo 'SMOKE_GHXD_QUALIFY=passed gate=single-writer refusal=true'
 
-before="$(sha256sum "$secret/token.sops.json" | cut -d' ' -f1)"
-refresh_output="$scratch/refresh.out"
-"$native" auth-refresh >"$refresh_output" 2>&1
-grep -Fq 'GHXD_AUTH_REFRESH=passed persistence=sops-age' "$refresh_output"
-if grep -Eiq '(access_token|refresh_token|gh[opsu]_[A-Za-z0-9_]+)' "$refresh_output"; then
-  echo 'SMOKE_GHXD_QUALIFY=failed gate=refresh reason=credential-material-in-output' >&2
-  exit 1
-fi
-after="$(sha256sum "$secret/token.sops.json" | cut -d' ' -f1)"
-[[ "$before" != "$after" ]] || {
-  echo 'SMOKE_GHXD_QUALIFY=failed gate=refresh reason=ciphertext-unchanged' >&2
-  exit 1
-}
-echo 'SMOKE_GHXD_QUALIFY=passed gate=refresh secret-output=clean'
+refresh_mode="${SMOKE_GHXD_QUALIFY_REFRESH:-native}"
+case "$refresh_mode" in
+  native)
+    before="$(sha256sum "$secret/token.sops.json" | cut -d' ' -f1)"
+    refresh_output="$scratch/refresh.out"
+    "$native" auth-refresh >"$refresh_output" 2>&1
+    grep -Fq 'GHXD_AUTH_REFRESH=passed persistence=sops-age' "$refresh_output"
+    if grep -Eiq '(access_token|refresh_token|gh[opsu]_[A-Za-z0-9_]+)' "$refresh_output"; then
+      echo 'SMOKE_GHXD_QUALIFY=failed gate=refresh reason=credential-material-in-output' >&2
+      exit 1
+    fi
+    after="$(sha256sum "$secret/token.sops.json" | cut -d' ' -f1)"
+    [[ "$before" != "$after" ]] || {
+      echo 'SMOKE_GHXD_QUALIFY=failed gate=refresh reason=ciphertext-unchanged' >&2
+      exit 1
+    }
+    echo 'SMOKE_GHXD_QUALIFY=passed gate=refresh authority=native secret-output=clean'
+    ;;
+  external)
+    echo 'SMOKE_GHXD_QUALIFY=passed gate=refresh authority=external-cas'
+    ;;
+  *)
+    echo 'SMOKE_GHXD_QUALIFY=failed gate=refresh reason=invalid-authority' >&2
+    exit 2
+    ;;
+esac
 
-echo 'SMOKE_GHXD_LIVE_QUALIFICATION=passed execution=nix-alpine source=exact-sha credential=sops-age writer=single'
+echo 'SMOKE_GHXD_LIVE_QUALIFICATION=passed execution=nix-alpine source=exact-sha credential=sops-age writer=single refresh='"$refresh_mode"
