@@ -113,18 +113,22 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 		}
 	}
 
-	authArgs := gitAuthArgs(opts.Token)
-	fetchTarget := "origin"
-	if opts.Token != "" {
-		// Authenticated callers are responsible for selecting a direct Git binary
-		// when their runner wraps Git transport. Keep the canonical GitHub URL here
-		// so the URL-scoped Authorization extraheader matches the request.
-		fetchTarget = origin
-	}
-	fetchArgs := append(append([]string{}, authArgs...), "--git-dir="+objectDatabase, "fetch", "--no-tags", fetchTarget, opts.SHA)
+	// Prefer anonymous Git fetch. A stale OAuth grant must not break a public
+	// repository; credentials are needed only if anonymous fetch fails.
+	fetchArgs := []string{"--git-dir=" + objectDatabase, "fetch", "--no-tags", "origin", opts.SHA}
 	if err := run(ctx, "", git, nil, fetchArgs...); err != nil {
-		return Result{}, err
+		if opts.Token == "" {
+			return Result{}, err
+		}
+		authArgs := gitAuthArgs(opts.Token)
+		fetchArgs = append(append([]string{}, authArgs...), "--git-dir="+objectDatabase, "fetch", "--no-tags", origin, opts.SHA)
+		if authErr := run(ctx, "", git, nil, fetchArgs...); authErr != nil {
+			return Result{}, fmt.Errorf("anonymous and authenticated Git fetch both failed for %s at %s: %w", opts.Repository, opts.SHA, authErr)
+		}
 	}
+	// Role-ref reachability must use the same anonymous-first policy as
+	// the immutable commit fetch. Otherwise a stale token breaks public
+	// repositories even when the requested SHA was fetched successfully.
 	actualSHA, err := output(ctx, "", git, nil, "--git-dir="+objectDatabase, "rev-parse", opts.SHA+"^{commit}")
 	if err != nil {
 		return Result{}, err
@@ -136,9 +140,15 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 	roleRefSHA := ""
 	if opts.RoleRef != "" {
 		refspec := "+refs/heads/" + opts.RoleRef + ":refs/remotes/origin/" + opts.RoleRef
-		roleFetchArgs := append(append([]string{}, authArgs...), "--git-dir="+objectDatabase, "fetch", "--no-tags", fetchTarget, refspec)
+		roleFetchArgs := []string{"--git-dir=" + objectDatabase, "fetch", "--no-tags", "origin", refspec}
 		if err := run(ctx, "", git, nil, roleFetchArgs...); err != nil {
-			return Result{}, err
+			if opts.Token == "" {
+				return Result{}, err
+			}
+			roleFetchArgs = append(gitAuthArgs(opts.Token), "--git-dir="+objectDatabase, "fetch", "--no-tags", origin, refspec)
+			if authErr := run(ctx, "", git, nil, roleFetchArgs...); authErr != nil {
+				return Result{}, fmt.Errorf("anonymous and authenticated Git role-ref fetch both failed for %s at %s: %w", opts.Repository, opts.RoleRef, authErr)
+			}
 		}
 		roleRefSHA, err = output(ctx, "", git, nil, "--git-dir="+objectDatabase, "rev-parse", "refs/remotes/origin/"+opts.RoleRef+"^{commit}")
 		if err != nil {
