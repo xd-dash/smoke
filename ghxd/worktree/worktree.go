@@ -126,12 +126,9 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 			return Result{}, fmt.Errorf("anonymous and authenticated Git fetch both failed for %s at %s: %w", opts.Repository, opts.SHA, authErr)
 		}
 	}
-	fetchTarget := "origin"
-	authArgs := []string{}
-	if opts.Token != "" {
-		fetchTarget = origin
-		authArgs = gitAuthArgs(opts.Token)
-	}
+	// Role-ref reachability must use the same anonymous-first policy as
+	// the immutable commit fetch. Otherwise a stale token breaks public
+	// repositories even when the requested SHA was fetched successfully.
 	actualSHA, err := output(ctx, "", git, nil, "--git-dir="+objectDatabase, "rev-parse", opts.SHA+"^{commit}")
 	if err != nil {
 		return Result{}, err
@@ -143,9 +140,15 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 	roleRefSHA := ""
 	if opts.RoleRef != "" {
 		refspec := "+refs/heads/" + opts.RoleRef + ":refs/remotes/origin/" + opts.RoleRef
-		roleFetchArgs := append(append([]string{}, authArgs...), "--git-dir="+objectDatabase, "fetch", "--no-tags", fetchTarget, refspec)
+		roleFetchArgs := []string{"--git-dir=" + objectDatabase, "fetch", "--no-tags", "origin", refspec}
 		if err := run(ctx, "", git, nil, roleFetchArgs...); err != nil {
-			return Result{}, err
+			if opts.Token == "" {
+				return Result{}, err
+			}
+			roleFetchArgs = append(gitAuthArgs(opts.Token), "--git-dir="+objectDatabase, "fetch", "--no-tags", origin, refspec)
+			if authErr := run(ctx, "", git, nil, roleFetchArgs...); authErr != nil {
+				return Result{}, fmt.Errorf("anonymous and authenticated Git role-ref fetch both failed for %s at %s: %w", opts.Repository, opts.RoleRef, authErr)
+			}
 		}
 		roleRefSHA, err = output(ctx, "", git, nil, "--git-dir="+objectDatabase, "rev-parse", "refs/remotes/origin/"+opts.RoleRef+"^{commit}")
 		if err != nil {
