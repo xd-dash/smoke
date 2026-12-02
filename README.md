@@ -33,6 +33,18 @@ func main() {
 
 The blank import is the composition boundary. Importing the Logmash package causes its `init` function to register the in-process `logmash` command. Packages that are not imported are not linked into that Smoke executable.
 
+## Capability modules
+
+Smoke is split into opt-in Go modules. The root executable composes selected capabilities, while independent applications can import only what they need:
+
+- `github.com/xd-dash/smoke/core` — shared contracts and composition primitives
+- `github.com/xd-dash/smoke/ghxd` — GitHub authentication and exact-SHA worktrees
+- `github.com/xd-dash/smoke/logmash` — Logmash command and session behavior
+- `github.com/xd-dash/smoke/redis` — Redis providers and stream support
+- `github.com/xd-dash/smoke/sopsage` — optional encrypted-secret integration boundary
+
+The repository's `go.work` is for local cross-module development. It is not required by consumers, and the root module does not pull capability dependencies into an application that imports a submodule directly.
+
 ## Self composition
 
 Smoke requires a preinstalled Go toolchain for recomposition.
