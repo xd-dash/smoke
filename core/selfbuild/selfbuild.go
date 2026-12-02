@@ -13,10 +13,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/xd-dash/smoke/internal/filelock"
+	"github.com/xd-dash/smoke/core/filelock"
 )
 
-const DefaultLogmash = "github.com/xd-dash/smoke/cmd/logmash"
+const DefaultLogmash = "github.com/xd-dash/smoke/logmash/cmd/logmash"
 
 type Manifest struct {
 	Components []string `json:"components"`
@@ -398,7 +398,7 @@ func withEnv(values []string, key, value string) []string {
 func renderMain(manifest Manifest) string {
 	components := normalize(manifest.Components)
 	var b strings.Builder
-	b.WriteString("package main\n\nimport (\n\t\"os\"\n\t\"github.com/xd-dash/smoke/identity\"\n\t\"github.com/xd-dash/smoke/smokeapp\"\n")
+	b.WriteString("package main\n\nimport (\n\t\"os\"\n\t\"github.com/xd-dash/smoke/core/identity\"\n\t\"github.com/xd-dash/smoke/smokeapp\"\n")
 	for _, component := range components {
 		fmt.Fprintf(&b, "\t_ %q\n", component)
 	}

@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/xd-dash/smoke/callback"
+	"github.com/xd-dash/smoke/core/callback"
 )
 
 type testProvider struct{ schemes []string }

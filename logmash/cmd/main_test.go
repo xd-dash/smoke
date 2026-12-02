@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/xd-dash/smoke/callback"
+	"github.com/xd-dash/smoke/core/callback"
 )
 
 func TestParseArgsSourceQualified(t *testing.T) {

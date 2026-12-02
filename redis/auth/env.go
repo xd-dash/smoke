@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	redisprovider "github.com/xd-dash/smoke/provider/redis"
+	redisprovider "github.com/xd-dash/smoke/redis"
 )
 
 // PasswordEnv implements password-only Redis AUTH. It first looks for the

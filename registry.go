@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/xd-dash/smoke/callback"
+	"github.com/xd-dash/smoke/core/callback"
 )
 
 // Provider resolves and runs one or more URL schemes. Providers are ordinary Go

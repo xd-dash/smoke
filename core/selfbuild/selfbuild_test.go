@@ -30,12 +30,12 @@ func TestRenderMainImportsAndEmbedsSelectedComponents(t *testing.T) {
 		t.Fatalf("generated main is invalid Go: %v\n%s", err, source)
 	}
 	for _, want := range []string{
-		`"github.com/xd-dash/smoke/identity"`,
+		`"github.com/xd-dash/smoke/core/identity"`,
 		`"github.com/xd-dash/smoke/smokeapp"`,
-		`_ "github.com/xd-dash/smoke/cmd/logmash"`,
+		`_ "github.com/xd-dash/smoke/logmash/cmd/logmash"`,
 		`_ "example.com/optional/provider"`,
 		`identity.SetComponents(`,
-		`"github.com/xd-dash/smoke/cmd/logmash",`,
+		`"github.com/xd-dash/smoke/logmash/cmd/logmash",`,
 		`"example.com/optional/provider",`,
 		`smokeapp.Main(os.Args[1:])`,
 	} {
@@ -44,7 +44,7 @@ func TestRenderMainImportsAndEmbedsSelectedComponents(t *testing.T) {
 		}
 	}
 	providerLine := "\t\t\"example.com/optional/provider\","
-	logmashLine := "\t\t\"github.com/xd-dash/smoke/cmd/logmash\","
+	logmashLine := "\t\t\"github.com/xd-dash/smoke/logmash/cmd/logmash\","
 	if got := strings.Count(source, providerLine); got != 1 {
 		t.Fatalf("generated identity contains optional provider %d times:\n%s", got, source)
 	}

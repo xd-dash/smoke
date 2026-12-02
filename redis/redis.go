@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/xd-dash/smoke/callback"
+	"github.com/xd-dash/smoke/core/callback"
 )
 
 // Provider implements ephemeral Redis Pub/Sub subscriptions. It stores no

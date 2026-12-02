@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xd-dash/smoke/identity"
-	"github.com/xd-dash/smoke/internal/filelock"
+	"github.com/xd-dash/smoke/core/identity"
+	"github.com/xd-dash/smoke/core/filelock"
 )
 
 // Record is lightweight local supervision metadata for one running unattended

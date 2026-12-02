@@ -1,0 +1,63 @@
+name: Smoke module boundaries
+
+on:
+  push:
+    branches: ['v*']
+  pull_request:
+    paths:
+      - 'core/**'
+      - 'ghxd/**'
+      - 'logmash/**'
+      - 'redis/**'
+      - 'sopsage/**'
+      - 'go.mod'
+      - 'go.work'
+      - '.github/workflows/module-boundaries.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  module-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: true
+      - name: Test each module independently
+        shell: bash
+        run: |
+          set -euo pipefail
+          for module in core ghxd logmash redis sopsage; do
+            (cd "$module" && go test ./...)
+          done
+      - name: Compile an external application against selected capabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          cat > "$tmp/go.mod" <<'EOF'
+          module example.com/smoke-capability-consumer
+
+          go 1.26
+          EOF
+          cat > "$tmp/main.go" <<'EOF'
+          package main
+
+          import (
+            _ "github.com/xd-dash/smoke/core/command"
+            _ "github.com/xd-dash/smoke/ghxd"
+            _ "github.com/xd-dash/smoke/logmash/cmd"
+            _ "github.com/xd-dash/smoke/redis"
+            _ "github.com/xd-dash/smoke/sopsage"
+          )
+
+          func main() {}
+          EOF
+          for module in core ghxd logmash redis sopsage; do
+            go mod edit -replace "github.com/xd-dash/smoke/$module=$GITHUB_WORKSPACE/$module" "$tmp/go.mod"
+          done
+          (cd "$tmp" && go run .)

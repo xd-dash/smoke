@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/xd-dash/smoke/identity"
+	"github.com/xd-dash/smoke/core/identity"
 )
 
 func TestBeginCapturesRuntimeIdentity(t *testing.T) {

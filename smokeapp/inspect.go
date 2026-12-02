@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/xd-dash/smoke/environment"
-	"github.com/xd-dash/smoke/identity"
+	"github.com/xd-dash/smoke/core/environment"
+	"github.com/xd-dash/smoke/core/identity"
 )
 
 const inspectionSchema = 1

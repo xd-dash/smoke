@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	redisprovider "github.com/xd-dash/smoke/provider/redis"
+	redisprovider "github.com/xd-dash/smoke/redis"
 )
 
 // AutoEnv preserves the original Logmash environment behavior while making

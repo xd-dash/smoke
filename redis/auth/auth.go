@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	redisprovider "github.com/xd-dash/smoke/provider/redis"
+	redisprovider "github.com/xd-dash/smoke/redis"
 )
 
 // Provider resolves Redis AUTH credentials without owning transport or ACL policy.

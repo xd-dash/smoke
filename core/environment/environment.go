@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/xd-dash/smoke/internal/filelock"
+	"github.com/xd-dash/smoke/core/filelock"
 )
 
 const goVersion = "1.26"

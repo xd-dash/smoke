@@ -7,7 +7,7 @@ import (
 	"net"
 
 	redis "github.com/redis/go-redis/v9"
-	"github.com/xd-dash/smoke/callback"
+	"github.com/xd-dash/smoke/core/callback"
 )
 
 // Target is the typed Redis connection boundary used by imported callers.

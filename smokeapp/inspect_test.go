@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/xd-dash/smoke/environment"
-	"github.com/xd-dash/smoke/identity"
+	"github.com/xd-dash/smoke/core/environment"
+	"github.com/xd-dash/smoke/core/identity"
 )
 
 func TestInspectCommandRuns(t *testing.T) {

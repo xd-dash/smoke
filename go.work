@@ -1,0 +1,10 @@
+go 1.26
+
+use (
+	.
+	./core
+	./ghxd
+	./logmash
+	./redis
+	./sopsage
+)

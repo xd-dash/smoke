@@ -13,9 +13,9 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/xd-dash/smoke/command"
-	"github.com/xd-dash/smoke/environment"
-	"github.com/xd-dash/smoke/selfbuild"
+	"github.com/xd-dash/smoke/core/command"
+	"github.com/xd-dash/smoke/core/environment"
+	"github.com/xd-dash/smoke/core/selfbuild"
 )
 
 func Main(args []string) {

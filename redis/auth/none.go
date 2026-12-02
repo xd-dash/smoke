@@ -3,7 +3,7 @@ package redisauth
 import (
 	"context"
 
-	redisprovider "github.com/xd-dash/smoke/provider/redis"
+	redisprovider "github.com/xd-dash/smoke/redis"
 )
 
 type None struct{}

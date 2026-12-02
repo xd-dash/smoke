@@ -11,11 +11,11 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/xd-dash/smoke/callback"
-	"github.com/xd-dash/smoke/command"
-	redisprovider "github.com/xd-dash/smoke/provider/redis"
-	redisauth "github.com/xd-dash/smoke/provider/redis/auth"
-	"github.com/xd-dash/smoke/session"
+	"github.com/xd-dash/smoke/core/callback"
+	"github.com/xd-dash/smoke/core/command"
+	redisprovider "github.com/xd-dash/smoke/redis"
+	redisauth "github.com/xd-dash/smoke/redis/auth"
+	"github.com/xd-dash/smoke/logmash/session"
 )
 
 type sourceSelector struct { Country, Region, Value string; Pattern bool }

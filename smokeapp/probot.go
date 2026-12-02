@@ -6,8 +6,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/xd-dash/smoke/command"
-	"github.com/xd-dash/smoke/environment"
+	"github.com/xd-dash/smoke/core/command"
+	"github.com/xd-dash/smoke/core/environment"
 )
 
 const probotEnvironment = "probot"

@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/xd-dash/smoke/environment"
+	"github.com/xd-dash/smoke/core/environment"
 )
 
 const DefaultEnvironment = "ghxd"
