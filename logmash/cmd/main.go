@@ -20,7 +20,7 @@ import (
 
 type sourceSelector struct { Country, Region, Value string; Pattern bool }
 type sourceSubscription struct { Source, Profile string; Channels, Patterns []string; Target redisprovider.Target; AuthProvider string }
-type cliArgs struct { Sources []sourceSelector; Into []intoSpec; Callbacks []string; Attached, Stdout bool; Policy callback.FailurePolicy; AuthProvider string }
+type cliArgs struct { Sources []sourceSelector; RedisURLs []string; Into []intoSpec; Callbacks []string; Attached, Stdout bool; Policy callback.FailurePolicy; AuthProvider, AuthProfile string }
 
 func init() { command.Register("logmash", Run) }
 
@@ -55,6 +55,8 @@ func Run(args []string) error {
 	dispatcher.SetErrorHandler(func(_ context.Context, message callback.Message, err error) { fmt.Fprintf(os.Stderr, "logmash: callback failure source=%s provider=%s channel=%s: %v\n", message.Source, message.Provider, message.Channel, err) })
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM); defer stop()
 	subscriptions, err := resolveSources(ctx, cfg); if err != nil { return fmt.Errorf("sources: %w", err) }
+	direct, err := resolveRedisURLs(ctx, cfg); if err != nil { return fmt.Errorf("redis URLs: %w", err) }
+	subscriptions = append(subscriptions, direct...)
 	if os.Getenv("LOGMASH_BACKGROUND") == "1" {
 		qualifiedChannels, qualifiedPatterns, profiles := sessionSelectors(subscriptions)
 		handle, record, err := session.Begin(session.Record{Profile: strings.Join(profiles, ","), Target: fmt.Sprintf("sources=%d", len(subscriptions)), Channels: qualifiedChannels, Patterns: qualifiedPatterns, Callbacks: callbackValues, AuthProvider: sessionAuthProvider(subscriptions)})
@@ -64,6 +66,26 @@ func Run(args []string) error {
 	}
 	if err := runSources(ctx, subscriptions, dispatcher); err != nil && ctx.Err() == nil { return err }
 	return nil
+}
+
+func resolveRedisURLs(ctx context.Context, cfg cliArgs) ([]sourceSubscription, error) {
+	if len(cfg.RedisURLs) == 0 { return nil, nil }
+	registry, err := redisauth.New(redisauth.None{}, redisauth.PasswordEnv{}, redisauth.ACLEnv{}, redisauth.AutoEnv{})
+	if err != nil { return nil, err }
+	profile := cfg.AuthProfile
+	if profile == "" { profile = "DIRECT" }
+	authProvider := cfg.AuthProvider
+	if authProvider == "" { authProvider = "acl-env" }
+	credentials, err := registry.Resolve(ctx, authProvider, profile)
+	if err != nil { return nil, err }
+	out := make([]sourceSubscription, 0, len(cfg.RedisURLs))
+	for _, raw := range cfg.RedisURLs {
+		target, channels, patterns, err := redisprovider.ParseURL(raw)
+		if err != nil { return nil, err }
+		target = credentials.Apply(target)
+		out = append(out, sourceSubscription{Source: target.Source, Profile: profile, Channels: channels, Patterns: patterns, Target: target, AuthProvider: authProvider})
+	}
+	return out, nil
 }
 
 func resolveSources(ctx context.Context, cfg cliArgs) ([]sourceSubscription, error) {
@@ -140,12 +162,14 @@ func parseArgs(args []string) (cliArgs, error) {
 		case "--callback", "-c": i++; if i >= len(args) { return cfg, fmt.Errorf("%s requires a value", args[i-1]) }; cfg.Callbacks = append(cfg.Callbacks, args[i])
 		case "--callback-policy": i++; if i >= len(args) { return cfg, fmt.Errorf("--callback-policy requires a value") }; cfg.Policy = callback.FailurePolicy(args[i])
 		case "--auth-provider": i++; if i >= len(args) { return cfg, fmt.Errorf("--auth-provider requires a value") }; cfg.AuthProvider = args[i]
+		case "--auth-profile": i++; if i >= len(args) { return cfg, fmt.Errorf("--auth-profile requires a value") }; cfg.AuthProfile = args[i]
+		case "--redis-url": i++; if i >= len(args) { return cfg, fmt.Errorf("--redis-url requires a value") }; cfg.RedisURLs = append(cfg.RedisURLs, args[i])
 		case "--attached": cfg.Attached = true
 		case "--no-stdout", "-q": cfg.Stdout = false
 		default: if strings.HasPrefix(args[i], "-") { return cfg, fmt.Errorf("unknown option %q", args[i]) }; selector, err := parseSourceSelector(args[i], false); if err != nil { return cfg, err }; cfg.Sources = append(cfg.Sources, selector)
 		}
 	}
-	if len(cfg.Sources) == 0 { return cfg, fmt.Errorf("usage: logmash COUNTRY:REGION:CHANNEL [COUNTRY:REGION:CHANNEL ...] [--pattern COUNTRY:REGION:GLOB] [--no-stdout] [--attached] [--into PROVIDER PROFILE TARGET]") }
+	if len(cfg.Sources) == 0 && len(cfg.RedisURLs) == 0 { return cfg, fmt.Errorf("usage: logmash COUNTRY:REGION:CHANNEL [--redis-url URL] [--auth-provider PROVIDER --auth-profile PROFILE] [--pattern COUNTRY:REGION:GLOB] [--no-stdout] [--attached] [--into PROVIDER PROFILE TARGET]") }
 	return cfg, nil
 }
 

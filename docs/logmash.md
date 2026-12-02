@@ -24,6 +24,22 @@ Pattern subscription uses the same source qualification:
 smoke logmash us:west:events --pattern 'us:east:worker:*'
 ```
 
+Disposable qualification fixtures may use an explicit Redis URL instead of DNS
+discovery. Credentials remain environment-based and are never placed in the URL:
+
+```sh
+smoke logmash \
+  --redis-url 'redis://127.0.0.1:6379/5?channel=fatline:logma:lifecycle:probot-runtime:delivery.received' \
+  --auth-provider acl-env \
+  --auth-profile fatline-observer \
+  --callback stdout
+```
+
+The corresponding credentials are read from
+`LOGMASH_REDIS_FATLINE_OBSERVER_USERNAME` and
+`LOGMASH_REDIS_FATLINE_OBSERVER_PASSWORD`. This mode is for isolated
+qualification and does not replace DNS-based production discovery.
+
 Managed callback destinations compose with stdout:
 
 ```sh

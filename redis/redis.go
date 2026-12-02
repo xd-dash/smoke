@@ -86,6 +86,17 @@ func targetFromURL(u *url.URL) (Target, []string, []string, error) {
 	return target, channels, patterns, nil
 }
 
+// ParseURL exposes the provider's explicit URL parser to composed tools. It is
+// useful for disposable qualification fixtures that do not publish DNS
+// discovery records.
+func ParseURL(raw string) (Target, []string, []string, error) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return Target{}, nil, nil, fmt.Errorf("parse redis URL: %w", err)
+	}
+	return targetFromURL(u)
+}
+
 func clean(values []string) []string {
 	out := make([]string, 0, len(values))
 	for _, value := range values {
