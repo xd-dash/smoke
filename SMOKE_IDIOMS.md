@@ -331,3 +331,22 @@ The immutable Go composition and environment snapshot identities described
 above remain separate from the selected repository SHA.
 
 Run `nix run .#architecture-check` and Go tests for changes to this contract.
+
+
+## Qualification layering
+
+Smoke's reusable qualification packages must remain usable without CoreOS or Agni:
+
+    Smoke behavior + Logmash
+            ↓ exact artifact/source identity
+    Agni static service topology
+            ↓ optional VM adapter
+    CoreOS systemd lifecycle
+
+Smoke may emit behavior evidence and source/image metadata. It must not claim Quadlet installation, systemd activation or CoreOS boot. Those are Agni-owned gates invoked through nix.xd.
+
+## Credential source of truth
+
+The normal Huram GitHub credential flow is repository-secret based and explicitly scoped to the Huram App installation. sopsage exists to test a compatibility adapter and generic secret handling; it is not in the GHXD critical path. A capability that does not import sopsage must not pull its dependencies into the composed binary.
+
+The remaining local/ghxd host implementation is migration-only. New code must use the Go ghxd module and caller-provided runtime credentials. Once native Nix-Alpine qualification passes, remove the host implementation rather than maintaining two authorities.
