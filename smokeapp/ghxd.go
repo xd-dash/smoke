@@ -72,6 +72,11 @@ func runGHXDAuth(ctx context.Context, args []string) error {
 	}
 
 	switch rest[0] {
+	case "login":
+		if len(rest) != 2 {
+			return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] login <client-id>")
+		}
+		return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "login", rest[1])
 	case "device":
 		if len(rest) != 2 {
 			return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] device <client-id>")
@@ -133,7 +138,7 @@ func bootstrapSuffix(name string) string {
 }
 
 func ghxdAuthUsage() error {
-	return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] <device|poll|refresh> ...")
+	return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] <login|device|poll|refresh> ...")
 }
 
 func ghxdUsage() error {
