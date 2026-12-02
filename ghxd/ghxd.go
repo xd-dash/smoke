@@ -28,7 +28,7 @@ const defaultWorktreeToolSpec = "github.com/xd-dash/smoke/cmd/github-worktree@a0
 // newer seeding implementation from a movable ref.
 var ToolSpecs = []string{
 	"github.com/dash-xd/github-cdn@go",
-	"github.com/dash-xd/github-device-auth/cmd/github-device-auth@13e158e71c012c93dacd73c5e57d2b75fa7bfd14",
+	"github.com/dash-xd/github-device-auth/cmd/github-device-auth@2d63de67da848e4535afff6a41f99a6a81d8afdb",
 	defaultWorktreeToolSpec,
 }
 
