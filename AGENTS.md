@@ -14,3 +14,24 @@ For cross-repository qualification, merges and cleanup, read Agni's `local/fatli
 - Mac sandbox is disposable; do not add cross-generation migration/failover/backwards-compatibility machinery for its qualification.
 
 Run `nix run .#architecture-check` inside Linux Nix-Alpine, plus Go tests for touched packages and independent live qualification for credential and source changes. If legacy patterns conflict with the canonical contract, **reject the pattern**. Update the doc and checks together for an intentional architecture change.
+
+
+## Qualification and credential boundary (v20261202)
+
+Smoke owns reusable Go behavior and observation, not CoreOS deployment. The canonical Fatline behavior gate is:
+
+- disposable Podman Redis;
+- least-privilege ACL setup;
+- Probot and Skymill behavior;
+- Smoke Logmash lifecycle observation;
+- ACK/reclaim, restart and idempotence evidence.
+
+This gate must not require an Agni VM. Agni consumes the resulting behavior contract when qualifying placement and service lifecycle.
+
+GitHub repository secrets are the operational source of truth for the scoped Huram App access/refresh pair. The public device-flow and GHXD APIs remain Go capabilities. SOPS/age is an optional sopsage compatibility module and qualification only; it must not be required for ghxd, must not replace repository secrets, and must not be described as the normal credential store.
+
+The user-facing GHXD surface is limited to the combined device flow and refresh primitives. Internal polling is a Go implementation detail. Do not add a second fallback command, shell credential controller or host-side GHXD authority.
+
+The local/ghxd host operators and host-action wrappers are quarantined migration exceptions. They may remain only until the native Nix-Alpine GHXD grant/auth/source-sync gate has passed; then remove them and retain a negative architecture guard against their return.
+
+Smoke behavior qualification is distinct from Agni static systemd validation and CoreOS VM activation. Do not report either of those as passed from Smoke-only evidence.
