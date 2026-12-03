@@ -58,6 +58,7 @@ jobs:
           func main() {}
           EOF
           for module in core ghxd logmash redis sopsage; do
+            go mod edit -require "github.com/xd-dash/smoke/$module@v0.0.0" "$tmp/go.mod"
             go mod edit -replace "github.com/xd-dash/smoke/$module=$GITHUB_WORKSPACE/$module" "$tmp/go.mod"
           done
           (cd "$tmp" && go run .)
