@@ -1,5 +1,5 @@
 {
-  description = "Versioned Smoke executable and optional GitHub runtime adapter";
+  description = "Versioned Smoke executable and optional capability composition";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/1d060086d60cb76a40cf37109f979d88a5bd6396";
   outputs = { self, nixpkgs }:
     let
@@ -31,20 +31,11 @@
           };
         in {
           source-build = builder;
+        });
       apps = eachSystem (system: {
         source-build = {
           type = "app";
           program = "${self.packages.${system}.source-build}/bin/smoke-source-build";
-        };
-        ghxd-native = {
-          type = "app";
-          program = "${self.packages.${system}.ghxd-native}/bin/smoke-ghxd-native";
-        };
-        architecture-check = {
-          type = "app";
-          program = "${nixpkgs.legacyPackages.${system}.writeShellScript "smoke-architecture-check" ''
-            exec ${nixpkgs.legacyPackages.${system}.bash}/bin/bash ${./.}/local/ghxd/architecture-check.sh
-          ''}";
         };
       });
     };
