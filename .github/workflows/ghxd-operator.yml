@@ -1,4 +1,4 @@
-name: Smoke GHXD operator qualification
+name: Smoke GHXD native qualification
 
 on:
   push:
@@ -6,35 +6,51 @@ on:
       - 'v*'
   pull_request:
     paths:
-      - 'local/ghxd/**'
+      - 'core/**'
+      - 'ghxd/**'
+      - 'cmd/ghxd/**'
+      - 'cmd/smoke/**'
+      - 'smokeapp/**'
       - '.github/workflows/ghxd-operator.yml'
 
 permissions:
   contents: read
 
 jobs:
-  contract:
+  native:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate canonical native GHXD operator
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: true
+
+      - name: Test native GHXD modules
         run: |
-          bash -n local/ghxd/operator.sh local/ghxd/native-operator.sh local/ghxd/architecture-check.sh local/ghxd/test-source-generation.sh
-          sh -n local/ghxd/activate-source-generation.sh local/ghxd/select-source-path.sh
-          bash local/ghxd/architecture-check.sh
-      - name: Validate dated and immutable GitHub sources
+          set -euo pipefail
+          (cd core && go test ./...)
+          (cd ghxd && go test ./...)
+          go test ./smokeapp/... ./cmd/ghxd/... ./cmd/smoke/...
+
+      - name: Build and inspect composed Smoke
+        shell: bash
+        env:
+          SMOKE_ENV_DIR: ${{ runner.temp }}/smoke-ghxd-native
         run: |
-          python3 local/ghxd/test-source-version.py
-          bash local/ghxd/test-source-generation.sh
-          bash local/ghxd/test-source-path.sh
-      - name: Check Smoke-native Nix flake declaration
+          set -euo pipefail
+          smoke="$RUNNER_TEMP/smoke"
+          go build -o "$smoke" ./cmd/smoke
+          "$smoke" commands | grep -Fx ghxd
+          "$smoke" commands | grep -Fx logmash
+          "$smoke" ghxd show
+          "$smoke" commands >/dev/null
+          echo 'SMOKE_GHXD_NATIVE_GATE=passed' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify legacy operator is not part of the native build
+        shell: bash
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          flake=Path("flake.nix").read_text()
-          assert 'smokeSource = ./.;' in flake
-          assert 'fetchGit' not in flake
-          assert 'source-build' in flake and 'credential-runtime-adapter' in flake
-          assert 'exec ${pkgs.bash}/bin/bash ${./local/ghxd/operator.sh}' in flake
-          assert not Path("local/ghxd/flake.nix").exists()
-          PY
+          set -euo pipefail
+          ! grep -R 'local/ghxd/operator.sh' -n --include='*.go' --include='*.nix' . \
+            || { echo 'legacy GHXD operator referenced by native code' >&2; exit 1; }
