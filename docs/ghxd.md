@@ -72,7 +72,7 @@ After bootstrap, GitHub tools are always executed through an immutable Smoke wor
 smoke ghxd tool github-cdn ...
 smoke ghxd auth device <client-id>
 smoke ghxd auth poll <client-id> <device-code>
-smoke ghxd auth refresh <client-id> <refresh-token> [client-secret]
+smoke ghxd auth refresh <client-id> <refresh-token>
 smoke ghxd worktree seed --repository owner/repo --sha <sha> --destination <path>
 ```
 
