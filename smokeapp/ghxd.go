@@ -83,8 +83,8 @@ func runGHXDAuth(ctx context.Context, args []string) error {
 		}
 		return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "poll", rest[1], rest[2])
 	case "refresh":
-		if len(rest) != 3 && len(rest) != 4 {
-			return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] refresh <client-id> <refresh-token> [client-secret]")
+		if len(rest) != 3 {
+			return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] refresh <client-id> <refresh-token>")
 		}
 		toolArgs := append([]string{ghxdDeviceAuthTool, "refresh"}, rest[1:]...)
 		return runGHXDTool(ctx, name, toolArgs...)
