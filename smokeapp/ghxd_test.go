@@ -33,3 +33,25 @@ func TestParseGHXDEnvironmentRequiresName(t *testing.T) {
 		t.Fatal("expected missing environment error")
 	}
 }
+
+func TestGHXDRefreshToolArgsUsesDeviceFlowShape(t *testing.T) {
+	got, err := ghxdRefreshToolArgs([]string{"refresh", "client-id", "refresh-token"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"github-device-auth", "refresh", "client-id", "refresh-token"}
+	if len(got) != len(want) {
+		t.Fatalf("args = %q, want %q", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("args[%d] = %q, want %q", i, got[i], want[i])
+		}
+	}
+}
+
+func TestGHXDRefreshToolArgsRejectsClientSecret(t *testing.T) {
+	if _, err := ghxdRefreshToolArgs([]string{"refresh", "client-id", "refresh-token", "unexpected-secret"}); err == nil {
+		t.Fatal("expected client secret to be rejected for device-flow refresh")
+	}
+}
