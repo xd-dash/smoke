@@ -83,14 +83,21 @@ func runGHXDAuth(ctx context.Context, args []string) error {
 		}
 		return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "poll", rest[1], rest[2])
 	case "refresh":
-		if len(rest) != 3 {
-			return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] refresh <client-id> <refresh-token>")
+		toolArgs, err := ghxdRefreshToolArgs(rest)
+		if err != nil {
+			return err
 		}
-		toolArgs := append([]string{ghxdDeviceAuthTool, "refresh"}, rest[1:]...)
 		return runGHXDTool(ctx, name, toolArgs...)
 	default:
 		return fmt.Errorf("unknown ghxd auth operation %q", rest[0])
 	}
+}
+
+func ghxdRefreshToolArgs(rest []string) ([]string, error) {
+	if len(rest) != 3 {
+		return nil, fmt.Errorf("usage: smoke ghxd auth [--env <environment>] refresh <client-id> <refresh-token>")
+	}
+	return []string{ghxdDeviceAuthTool, "refresh", rest[1], rest[2]}, nil
 }
 
 func runGHXDTool(ctx context.Context, name string, args ...string) error {
