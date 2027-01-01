@@ -26,7 +26,7 @@ func TestResolvePRHeadAndMerge(t *testing.T) {
 	defer server.Close()
 
 	client := server.Client()
-	resolver := PRResolver{Client: rewriteClient{Client: client, base: server.URL}}
+	resolver := PRResolver{Client: client, APIBase: server.URL}
 	m := Manifest{Schema: Schema, Name: "pr-test", Repositories: []Entry{
 		{Name: "head", Source: "github-pr", Repository: "xd-dash/smoke", PullRequest: 7, Revision: "head", Path: "head"},
 		{Name: "merge", Source: "github-pr", Repository: "xd-dash/smoke", PullRequest: 7, Revision: "merge", Path: "merge"},
