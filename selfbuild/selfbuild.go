@@ -16,8 +16,6 @@ import (
 	"github.com/xd-dash/smoke/internal/filelock"
 )
 
-const DefaultLogmash = "github.com/xd-dash/smoke/cmd/logmash"
-
 type Manifest struct {
 	Components []string `json:"components"`
 }
@@ -35,7 +33,7 @@ func Load() (Manifest, error) {
 	}
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
-		return Manifest{Components: []string{DefaultLogmash}}, nil
+		return Manifest{}, nil
 	}
 	if err != nil {
 		return Manifest{}, err
