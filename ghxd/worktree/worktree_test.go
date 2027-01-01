@@ -4,6 +4,9 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"os"
+	"os/exec"
+	"path/filepath"
 )
 
 func TestSeedValidation(t *testing.T) {
@@ -53,4 +56,33 @@ func TestAuthenticatedFetchDisablesAmbientGitHubRewrite(t *testing.T) {
 	if strings.Contains(joined, token) {
 		t.Fatalf("authenticated fetch args expose raw token: %q", joined)
 	}
+}
+
+
+func TestSeedLocalCreatesDetachedCleanWorktree(t *testing.T) {
+ repo := t.TempDir()
+ runGit := func(args ...string) {
+  t.Helper()
+  cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
+  cmd.Env = append(os.Environ(), "GIT_AUTHOR_NAME=Smoke Test", "GIT_AUTHOR_EMAIL=smoke@example.invalid", "GIT_COMMITTER_NAME=Smoke Test", "GIT_COMMITTER_EMAIL=smoke@example.invalid")
+  if out, err := cmd.CombinedOutput(); err != nil { t.Fatalf("git %v: %v: %s", args, err, out) }
+ }
+ runGit("init")
+ if err := os.WriteFile(filepath.Join(repo, "fixture.txt"), []byte("local"), 0600); err != nil { t.Fatal(err) }
+ runGit("add", "fixture.txt")
+ runGit("commit", "-m", "fixture")
+ shaBytes, err := exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output()
+ if err != nil { t.Fatal(err) }
+ sha := strings.TrimSpace(string(shaBytes))
+ destination := filepath.Join(t.TempDir(), "worktree")
+ result, err := Seed(context.Background(), Options{
+  Local: true, Repository: repo, SHA: sha, Destination: destination,
+  ObjectDatabaseRoot: filepath.Join(t.TempDir(), "objects"),
+ })
+ if err != nil { t.Fatal(err) }
+ if !result.Detached || !result.Clean || result.SHA != sha { t.Fatalf("result = %#v", result) }
+ head, err := exec.Command("git", "-C", destination, "rev-parse", "HEAD").Output()
+ if err != nil { t.Fatal(err) }
+ if strings.TrimSpace(string(head)) != sha { t.Fatalf("HEAD = %q, want %q", head, sha) }
+ if _, err := os.Stat(filepath.Join(destination, "fixture.txt")); err != nil { t.Fatal(err) }
 }
