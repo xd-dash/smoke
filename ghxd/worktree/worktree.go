@@ -48,7 +48,7 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 	opts.RoleRef = strings.TrimSpace(opts.RoleRef)
 	opts.Destination = strings.TrimSpace(opts.Destination)
 	if opts.Local {
-		if opts.Repository == "" || strings.HasPrefix(opts.Repository, "-") || strings.ContainsAny(opts.Repository, "\\r\\n") {
+		if opts.Repository == "" || strings.HasPrefix(opts.Repository, "-") || strings.ContainsAny(opts.Repository, "\r\n") {
 			return Result{}, fmt.Errorf("local repository must be a filesystem path")
 		}
 		repositoryPath, err := filepath.Abs(opts.Repository)
