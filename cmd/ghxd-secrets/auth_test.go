@@ -8,6 +8,7 @@ import (
  "strings"
  "testing"
  "net/http"
+ "io"
  "net/http/httptest"
  "os/exec"
 
