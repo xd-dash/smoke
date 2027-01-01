@@ -26,7 +26,7 @@ package main
 import (
     "os"
 
-    _ "github.com/xd-dash/smoke/cmd/logmash"
+    // Optional packages are added to the generated composition.
     "github.com/xd-dash/smoke/smokeapp"
 )
 
@@ -44,7 +44,7 @@ Smoke requires a preinstalled Go toolchain for recomposition.
 The local desired composition is stored as a list of Go import paths. By default it contains:
 
 ```text
-github.com/xd-dash/smoke/cmd/logmash
+(empty by default; add packages explicitly with `smoke compose add`)
 ```
 
 Inspect it with:
