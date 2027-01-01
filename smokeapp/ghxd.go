@@ -3,6 +3,8 @@ package smokeapp
 import (
 	"context"
 	"fmt"
+	"strings"
+	"os"
 	"os/exec"
 
 	"github.com/xd-dash/smoke/command"
@@ -73,31 +75,35 @@ func runGHXDAuth(ctx context.Context, args []string) error {
 
 	switch rest[0] {
 	case "device":
-		if len(rest) != 2 {
-			return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] device <client-id>")
+		if len(rest) == 2 && rest[1] == "--save" {
+			return command.Run("ghxd-secrets", []string{"auth"})
 		}
-		return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "device", rest[1])
-	case "poll":
-		if len(rest) != 3 {
-			return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] poll <client-id> <device-code>")
+		if len(rest) == 2 && rest[1] == "refresh" {
+			if strings.TrimSpace(os.Getenv("SOPS_AGE_KEY_FILE")) != "" && strings.TrimSpace(os.Getenv("GHXD_SOPS_FILE")) != "" {
+				return command.Run("ghxd-secrets", []string{"refresh"})
+			}
+			clientID := strings.TrimSpace(os.Getenv("GITHUB_CLIENT_ID"))
+			refreshToken := strings.TrimSpace(os.Getenv("GHXD_REFRESH_TOKEN"))
+			if clientID == "" || refreshToken == "" {
+				return fmt.Errorf("GITHUB_CLIENT_ID and GHXD_REFRESH_TOKEN are required for device refresh")
+			}
+			return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "refresh", clientID, refreshToken)
 		}
-		return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "poll", rest[1], rest[2])
-	case "refresh":
-		toolArgs, err := ghxdRefreshToolArgs(rest)
-		if err != nil {
-			return err
+		if len(rest) == 3 && rest[1] == "refresh" && rest[2] == "--save" {
+			return command.Run("ghxd-secrets", []string{"refresh"})
 		}
-		return runGHXDTool(ctx, name, toolArgs...)
+		if len(rest) == 1 {
+			clientID := strings.TrimSpace(os.Getenv("GITHUB_CLIENT_ID"))
+			if clientID == "" {
+				return fmt.Errorf("GITHUB_CLIENT_ID is required; device polling is handled internally")
+			}
+			return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "device", clientID)
+		}
+		return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] device [refresh [--save]|--save]")
 	default:
 		return fmt.Errorf("unknown ghxd auth operation %q", rest[0])
 	}
-}
 
-func ghxdRefreshToolArgs(rest []string) ([]string, error) {
-	if len(rest) != 3 {
-		return nil, fmt.Errorf("usage: smoke ghxd auth [--env <environment>] refresh <client-id> <refresh-token>")
-	}
-	return []string{ghxdDeviceAuthTool, "refresh", rest[1], rest[2]}, nil
 }
 
 func runGHXDTool(ctx context.Context, name string, args ...string) error {
@@ -140,7 +146,7 @@ func bootstrapSuffix(name string) string {
 }
 
 func ghxdAuthUsage() error {
-	return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] <device|poll|refresh> ...")
+	return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] device [refresh]")
 }
 
 func ghxdUsage() error {

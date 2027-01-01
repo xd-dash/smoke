@@ -1,0 +1,70 @@
+name: Qualify real GHXD device auth
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ghxd-device-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_CLIENT_ID: ${{ vars.HURAM_GITHUB_CLIENT_ID }}
+      GOPROXY: direct
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: true
+
+      - name: Prepare temporary age identity and Git-backed store
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/ghxd-device-auth"
+          repo="$root/secrets-repo"
+          mkdir -p "$repo"
+          git -C "$repo" init
+          go run filippo.io/age/cmd/age-keygen -o "$root/age-identity"
+          chmod 600 "$root/age-identity"
+          echo "GHXD_TEST_ROOT=$root" >> "$GITHUB_ENV"
+          echo "GHXD_TEST_REPO=$repo" >> "$GITHUB_ENV"
+          echo "SOPS_AGE_KEY_FILE=$root/age-identity" >> "$GITHUB_ENV"
+          echo "GHXD_SOPS_FILE=$repo/github/huram-abi.sops.json" >> "$GITHUB_ENV"
+
+      - name: Build Smoke GHXD secrets composition
+        run: go build -o "$RUNNER_TEMP/smoke-ghxd-minimal" ./cmd/ghxd-minimal
+
+      - name: Approve real GitHub device authorization
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${GITHUB_CLIENT_ID:-}" ]]; then
+            echo "Repository variable HURAM_GITHUB_CLIENT_ID is required" >&2
+            exit 1
+          fi
+          echo "Smoke will print the GitHub verification URL and one-time code below."
+          echo "Open that URL, enter the code, and approve the Huram GitHub App device request."
+          "$RUNNER_TEMP/smoke-ghxd-minimal" ghxd-secrets auth
+
+      - name: Verify encrypted credential and Git tracking safety
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/smoke-ghxd-minimal" ghxd-secrets status
+          test -s "$GHXD_SOPS_FILE"
+          ! grep -E -q 'gh[oUrR]_|github_pat_' "$GHXD_SOPS_FILE"
+          git -C "$GHXD_TEST_REPO" add .
+          git -C "$GHXD_TEST_REPO" diff --cached --binary > "$RUNNER_TEMP/credential.patch"
+          ! grep -E -q 'gh[oUrR]_|github_pat_' "$RUNNER_TEMP/credential.patch"
+          test "$(find "$GHXD_TEST_REPO" -type f -name '*.sops.json' | wc -l)" -eq 1
+
+      - name: Remove temporary credential material
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/ghxd-device-auth" "$RUNNER_TEMP/credential.patch"
