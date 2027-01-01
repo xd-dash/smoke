@@ -36,6 +36,9 @@ type accessToken struct {
 
 var githubClient = &http.Client{Timeout: 20 * time.Second}
 
+var deviceCodeEndpoint = "https://github.com/login/device/code"
+var accessTokenEndpoint = "https://github.com/login/oauth/access_token"
+
 func requestOAuth(ctx context.Context, endpoint string, form url.Values, value any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
 	if err != nil {
@@ -76,7 +79,7 @@ func bootstrapGitHubToken(ctx context.Context) error {
 		return err
 	}
 	var device deviceCode
-	if err := requestOAuth(ctx, "https://github.com/login/device/code", url.Values{
+	if err := requestOAuth(ctx, deviceCodeEndpoint, url.Values{
 		"client_id": {clientID},
 		"scope": {"offline_access"},
 	}, &device); err != nil {
@@ -101,7 +104,7 @@ func bootstrapGitHubToken(ctx context.Context) error {
 		case <-timer.C:
 		}
 		var token accessToken
-		err := requestOAuth(deadlineCtx, "https://github.com/login/oauth/access_token", url.Values{
+		err := requestOAuth(deadlineCtx, accessTokenEndpoint, url.Values{
 			"client_id":   {clientID},
 			"device_code": {device.DeviceCode},
 			"grant_type":  {"urn:ietf:params:oauth:grant-type:device_code"},
