@@ -1,6 +1,16 @@
 name: Qualify Smoke treespace
 
 on:
+  push:
+    branches:
+      - codex/treespace-pr-qualification
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
   workflow_dispatch:
     inputs:
       device_auth:
