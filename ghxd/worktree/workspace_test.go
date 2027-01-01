@@ -15,7 +15,7 @@ func TestWorkspaceCreatesMultiRepositoryManifest(t *testing.T) {
 		return Result{Repository: o.Repository, SHA: o.SHA, Worktree: o.Destination,
 			ObjectDatabase: filepath.Join(o.ObjectDatabaseRoot, o.Repository+".git"), Detached: true, Clean: true}, nil
 	}
-	m, err := Create(root, Manifest{Schema: WorkspaceSchema, Workspace: "game-test", Repositories: []Repository{
+	_, err := Create(root, Manifest{Schema: WorkspaceSchema, Workspace: "game-test", Repositories: []Repository{
 		{Name: "game", Repository: "owner/game", SHA: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", RoleRef: "main", Path: "game"},
 		{Name: "roblo", Repository: "xd-dash/roblo.xd", SHA: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", RoleRef: "cal/0.20261231.0", Path: "roblo"},
 	}}, seed)
