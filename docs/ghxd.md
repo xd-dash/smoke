@@ -4,10 +4,13 @@
 
 ## Default Smoke shape
 
-The stock Smoke binary compiles Logmash and includes the `ghxd` orchestration commands. External GitHub capabilities live in the default `ghxd` Go workspace:
+The stock Smoke binary contains only Smoke core. Logmash and `ghxd` orchestration are explicit optional compositions. External GitHub capabilities live in the `ghxd` Go workspace:
 
 ```text
 Smoke composition
+└── core
+
+Optional composition
 ├── logmash
 └── ghxd orchestration
 
