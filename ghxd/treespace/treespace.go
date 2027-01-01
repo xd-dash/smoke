@@ -39,6 +39,7 @@ type Manifest struct {
 type PRResolver struct {
 	Client *http.Client
 	Token  string
+	APIBase string
 }
 
 type pullRequest struct {
@@ -63,7 +64,10 @@ func (r PRResolver) Resolve(ctx context.Context, repository string, number int, 
 	if client == nil {
 		client = http.DefaultClient
 	}
-	pr, err := r.get(ctx, client, "https://api.github.com/repos/"+repository+"/pulls/"+fmt.Sprint(number), &pullRequest{})
+	pr := &pullRequest{}
+	base := r.APIBase
+	if base == "" { base = "https://api.github.com" }
+	err := r.get(ctx, client, base+"/repos/"+repository+"/pulls/"+fmt.Sprint(number), pr)
 	if err != nil {
 		return Entry{}, err
 	}
@@ -75,7 +79,8 @@ func (r PRResolver) Resolve(ctx context.Context, repository string, number int, 
 		if pr.Mergeable != nil && !*pr.Mergeable {
 			return Entry{}, fmt.Errorf("pull request is not mergeable")
 		}
-		ref, err := r.get(ctx, client, "https://api.github.com/repos/"+repository+"/git/ref/pull/"+fmt.Sprint(number)+"/merge", &gitRef{})
+		ref := &gitRef{}
+		err = r.get(ctx, client, base+"/repos/"+repository+"/git/ref/pull/"+fmt.Sprint(number)+"/merge", ref)
 		if err != nil {
 			return Entry{}, err
 		}
