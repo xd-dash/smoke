@@ -31,14 +31,11 @@ jobs:
           set -euo pipefail
           smoke="$RUNNER_TEMP/smoke"
           go build -o "$smoke" ./cmd/smoke
-
           "$smoke" env create native
           resolved="$("$smoke" env module add native github.com/dash-xd/github-cdn@go)"
           [[ "$resolved" == github.com/dash-xd/github-cdn@v* ]]
-
           modules="$("$smoke" env module list native)"
           grep -F 'github.com/dash-xd/github-cdn' <<<"$modules"
-
           work="$SMOKE_ENV_DIR/native/go.work"
           grep -F 'github.com/dash-xd/github-cdn@' <<<"$(go env GOMODCACHE >/dev/null; printf '%s' "$resolved")"
           GOWORK="$work" go work edit -json >/dev/null
@@ -68,3 +65,5 @@ jobs:
           grep -F 'github.com/dash-xd/github-device-auth' "$tools"
           grep -F 'github.com/xd-dash/smoke/cmd/github-worktree' "$tools"
           "$smoke" env tool list ghxd | grep -F github-device-auth
+      - name: Verify multi-repository worktree composition
+        run: go test -count=1 ./ghxd/worktree
