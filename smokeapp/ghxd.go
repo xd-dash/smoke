@@ -75,6 +75,15 @@ func runGHXDAuth(ctx context.Context, args []string) error {
 
 	switch rest[0] {
 	case "device":
+		if len(rest) == 2 && rest[1] == "--save" {
+			return command.Run("ghxd-secrets", []string{"auth"})
+		}
+		if len(rest) == 2 && rest[1] == "refresh" {
+			if strings.TrimSpace(os.Getenv("SOPS_AGE_KEY_FILE")) == "" || strings.TrimSpace(os.Getenv("GHXD_SOPS_FILE")) == "" {
+				return fmt.Errorf("SOPS_AGE_KEY_FILE and GHXD_SOPS_FILE are required for saved device refresh")
+			}
+			return command.Run("ghxd-secrets", []string{"refresh"})
+		}
 		if len(rest) == 1 {
 			clientID := strings.TrimSpace(os.Getenv("GITHUB_CLIENT_ID"))
 			if clientID == "" {
@@ -90,7 +99,7 @@ func runGHXDAuth(ctx context.Context, args []string) error {
 			}
 			return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "refresh", clientID, refreshToken)
 		}
-		return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] device [refresh]")
+		return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] device [refresh|--save]")
 	default:
 		return fmt.Errorf("unknown ghxd auth operation %q", rest[0])
 	}
