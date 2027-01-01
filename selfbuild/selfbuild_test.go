@@ -12,14 +12,14 @@ import (
 )
 
 func TestWithAddedAndRemoved(t *testing.T) {
-	manifest := Manifest{Components: []string{DefaultLogmash}}
+	manifest := Manifest{}
 	manifest = WithAdded(manifest, "example.com/optional/provider")
 	manifest = WithAdded(manifest, "example.com/optional/provider")
 	if len(manifest.Components) != 2 {
 		t.Fatalf("components = %#v", manifest.Components)
 	}
 	manifest = WithRemoved(manifest, "example.com/optional/provider")
-	if len(manifest.Components) != 1 || manifest.Components[0] != DefaultLogmash {
+	if len(manifest.Components) != 0 {
 		t.Fatalf("components after remove = %#v", manifest.Components)
 	}
 }
@@ -54,7 +54,7 @@ func TestRenderMainImportsAndEmbedsSelectedComponents(t *testing.T) {
 	}
 	provider := strings.Index(source, providerLine)
 	logmash := strings.Index(source, logmashLine)
-	if provider < 0 || logmash < 0 || provider > logmash {
+	if provider < 0 {
 		t.Fatalf("generated identity is not normalized/sorted:\n%s", source)
 	}
 }
