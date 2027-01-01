@@ -79,9 +79,17 @@ func runGHXDAuth(ctx context.Context, args []string) error {
 			return command.Run("ghxd-secrets", []string{"auth"})
 		}
 		if len(rest) == 2 && rest[1] == "refresh" {
-			if strings.TrimSpace(os.Getenv("SOPS_AGE_KEY_FILE")) == "" || strings.TrimSpace(os.Getenv("GHXD_SOPS_FILE")) == "" {
-				return fmt.Errorf("SOPS_AGE_KEY_FILE and GHXD_SOPS_FILE are required for saved device refresh")
+			if strings.TrimSpace(os.Getenv("SOPS_AGE_KEY_FILE")) != "" && strings.TrimSpace(os.Getenv("GHXD_SOPS_FILE")) != "" {
+				return command.Run("ghxd-secrets", []string{"refresh"})
 			}
+			clientID := strings.TrimSpace(os.Getenv("GITHUB_CLIENT_ID"))
+			refreshToken := strings.TrimSpace(os.Getenv("GHXD_REFRESH_TOKEN"))
+			if clientID == "" || refreshToken == "" {
+				return fmt.Errorf("GITHUB_CLIENT_ID and GHXD_REFRESH_TOKEN are required for device refresh")
+			}
+			return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "refresh", clientID, refreshToken)
+		}
+		if len(rest) == 3 && rest[1] == "refresh" && rest[2] == "--save" {
 			return command.Run("ghxd-secrets", []string{"refresh"})
 		}
 		if len(rest) == 1 {
@@ -91,18 +99,11 @@ func runGHXDAuth(ctx context.Context, args []string) error {
 			}
 			return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "device", clientID)
 		}
-		if len(rest) == 2 && rest[1] == "refresh" {
-			clientID := strings.TrimSpace(os.Getenv("GITHUB_CLIENT_ID"))
-			refreshToken := strings.TrimSpace(os.Getenv("GHXD_REFRESH_TOKEN"))
-			if clientID == "" || refreshToken == "" {
-				return fmt.Errorf("GITHUB_CLIENT_ID and GHXD_REFRESH_TOKEN are required for device refresh")
-			}
-			return runGHXDTool(ctx, name, ghxdDeviceAuthTool, "refresh", clientID, refreshToken)
-		}
-		return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] device [refresh|--save]")
+		return fmt.Errorf("usage: smoke ghxd auth [--env <environment>] device [refresh [--save]|--save]")
 	default:
 		return fmt.Errorf("unknown ghxd auth operation %q", rest[0])
 	}
+
 }
 
 func runGHXDTool(ctx context.Context, name string, args ...string) error {
