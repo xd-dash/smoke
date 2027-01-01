@@ -153,3 +153,19 @@ Smoke owns named environments, immutable snapshots, and the GitHub operator faç
 Huram owns credentials, exact candidate selection, organization-specific evidence, qualification, and promotion.
 
 Do not introduce Android Repo merely because GitHub capabilities originate in multiple Go repositories. Use native Go composition while the final graph remains Go-native.
+
+
+## Multi-repository ephemeral workspaces
+
+The reusable `ghxd/worktree` package composes multiple independently pinned repositories into one ephemeral sandbox. Each repository remains a separate Git worktree with its own history and object database; the workspace root only composes their paths.
+
+The manifest records the exact commit, optional role reference, path, and object database for every repository:
+
+```text
+workspace/
+├── workspace.json
+├── roblo/    # xd-dash/roblo.xd at an exact commit
+└── game/     # game repository at an exact commit
+```
+
+This supports testing an application repository with one or more dependency repositories, including multiple branches of the same repository in separate sandboxes. Destroying a workspace removes its checked-out trees and manifest while retaining the shared object database root for later sandboxes.
