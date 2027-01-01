@@ -1,6 +1,9 @@
 name: Qualify Smoke treespace
 
 on:
+  push:
+    branches:
+      - integration-test-treespace
   workflow_dispatch:
     inputs:
       device_auth:
