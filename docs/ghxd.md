@@ -73,9 +73,8 @@ After bootstrap, GitHub tools are always executed through an immutable Smoke wor
 
 ```bash
 smoke ghxd tool github-cdn ...
-smoke ghxd auth device <client-id>
-smoke ghxd auth poll <client-id> <device-code>
-smoke ghxd auth refresh <client-id> <refresh-token>
+smoke ghxd auth device
+smoke ghxd auth device refresh
 smoke ghxd worktree seed --repository owner/repo --sha <sha> --destination <path>
 ```
 
@@ -87,7 +86,7 @@ smoke ghxd auth --env github-operator device <client-id>
 smoke ghxd worktree --env github-operator seed ...
 ```
 
-These façades do not reimplement the external tool semantics. They resolve the selected `ghxd` environment, take an immutable snapshot, and execute the installed Go tool inside that snapshot.
+The device command reads `GITHUB_CLIENT_ID`; the external device-auth tool displays the verification URL/code and polls internally. `device refresh` reads `GITHUB_CLIENT_ID` and `GHXD_REFRESH_TOKEN`. There is no public poll command. These façades do not reimplement the external tool semantics. They resolve the selected `ghxd` environment, take an immutable snapshot, and execute the installed Go tool inside that snapshot.
 
 Runtime credentials are inherited by child execution and are never persisted in Smoke workspace state. `GH_TOKEN`, access tokens, and refresh tokens remain runtime inputs.
 
