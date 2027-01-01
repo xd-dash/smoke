@@ -21,6 +21,7 @@ var (
 )
 
 type Options struct {
+	Local              bool
 	Repository         string
 	SHA                string
 	RoleRef            string
@@ -46,7 +47,17 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 	opts.SHA = strings.ToLower(strings.TrimSpace(opts.SHA))
 	opts.RoleRef = strings.TrimSpace(opts.RoleRef)
 	opts.Destination = strings.TrimSpace(opts.Destination)
-	if !repositoryPattern.MatchString(opts.Repository) {
+	if opts.Local {
+		if opts.Repository == "" || strings.HasPrefix(opts.Repository, "-") || strings.ContainsAny(opts.Repository, "\\r\\n") {
+			return Result{}, fmt.Errorf("local repository must be a filesystem path")
+		}
+		repositoryPath, err := filepath.Abs(opts.Repository)
+		if err != nil { return Result{}, err }
+		opts.Repository = repositoryPath
+		if info, err := os.Stat(filepath.Join(opts.Repository, ".git")); err != nil || (!info.IsDir() && !info.Mode().IsRegular()) {
+			return Result{}, fmt.Errorf("local repository is not a Git checkout: %s", opts.Repository)
+		}
+	} else if !repositoryPattern.MatchString(opts.Repository) {
 		return Result{}, fmt.Errorf("repository must be owner/name")
 	}
 	if !shaPattern.MatchString(opts.SHA) {
@@ -90,13 +101,14 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 
 	repositoryKey := sha256.Sum256([]byte(opts.Repository))
 	objectDatabase := filepath.Join(root, hex.EncodeToString(repositoryKey[:])+".git")
-	origin := "https://github.com/" + opts.Repository + ".git"
+	origin := opts.Repository
+	if !opts.Local { origin = "https://github.com/" + opts.Repository + ".git" }
 	if _, err := os.Stat(objectDatabase); os.IsNotExist(err) {
-		if err := run(ctx, "", git, nil, "init", "--bare", objectDatabase); err != nil {
-			return Result{}, err
-		}
-		if err := run(ctx, "", git, nil, "--git-dir="+objectDatabase, "remote", "add", "origin", origin); err != nil {
-			return Result{}, err
+		if opts.Local {
+			if err := run(ctx, "", git, nil, "clone", "--bare", "--no-local", opts.Repository, objectDatabase); err != nil { return Result{}, err }
+		} else {
+			if err := run(ctx, "", git, nil, "init", "--bare", objectDatabase); err != nil { return Result{}, err }
+			if err := run(ctx, "", git, nil, "--git-dir="+objectDatabase, "remote", "add", "origin", origin); err != nil { return Result{}, err }
 		}
 	} else if err != nil {
 		return Result{}, err
@@ -105,7 +117,7 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 		if err != nil {
 			return Result{}, err
 		}
-		if actualOrigin != origin {
+		if !opts.Local && actualOrigin != origin {
 			return Result{}, fmt.Errorf("shared object database origin mismatch: expected %s got %s", origin, actualOrigin)
 		}
 		if err := run(ctx, "", git, nil, "--git-dir="+objectDatabase, "worktree", "prune"); err != nil {
@@ -113,9 +125,10 @@ func Seed(ctx context.Context, opts Options) (Result, error) {
 		}
 	}
 
-	authArgs := gitAuthArgs(opts.Token)
+	authArgs := []string{}
+	if !opts.Local { authArgs = gitAuthArgs(opts.Token) }
 	fetchTarget := "origin"
-	if opts.Token != "" {
+	if !opts.Local && opts.Token != "" {
 		// Authenticated callers are responsible for selecting a direct Git binary
 		// when their runner wraps Git transport. Keep the canonical GitHub URL here
 		// so the URL-scoped Authorization extraheader matches the request.
