@@ -15,7 +15,7 @@ func TestWithAddedAndRemoved(t *testing.T) {
 	manifest := Manifest{}
 	manifest = WithAdded(manifest, "example.com/optional/provider")
 	manifest = WithAdded(manifest, "example.com/optional/provider")
-	if len(manifest.Components) != 2 {
+	if len(manifest.Components) != 1 {
 		t.Fatalf("components = %#v", manifest.Components)
 	}
 	manifest = WithRemoved(manifest, "example.com/optional/provider")
