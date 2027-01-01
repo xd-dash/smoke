@@ -1,0 +1,53 @@
+name: Qualify Smoke treespace
+
+on:
+  workflow_dispatch:
+    inputs:
+      device_auth:
+        description: "Run the existing Huram device authorization flow"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  treespace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOPROXY: direct
+      GITHUB_CLIENT_ID: ${{ vars.HURAM_GITHUB_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache: true
+
+      - name: Build and test treespace
+        run: |
+          set -euo pipefail
+          go test ./ghxd/treespace ./ghxd/worktree
+          go vet ./ghxd/treespace ./ghxd/worktree
+
+      - name: Verify the existing Huram App variable without exposing it
+        if: ${{ inputs.device_auth }}
+        run: |
+          set -euo pipefail
+          test -n "${GITHUB_CLIENT_ID:-}" || {
+            echo "Repository variable HURAM_GITHUB_CLIENT_ID is required" >&2
+            exit 1
+          }
+          echo "The existing Huram App client ID is configured."
+          echo "The interactive device-auth qualification will be enabled after the native Smoke GHXD command is available."
+
+      - name: Report composition contract
+        run: |
+          set -euo pipefail
+          test -f ghxd/treespace/treespace.go
+          test -f ghxd/treespace/treespace_test.go
+          echo "Treespace manifest, PR head/merge resolution, and validation tests passed."
