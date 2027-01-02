@@ -69,3 +69,58 @@ jobs:
           "$smoke" env tool list ghxd | grep -F github-device-auth
       - name: Verify multi-repository worktree composition
         run: go test -count=1 ./ghxd/worktree
+
+
+  minisops-age:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Qualify lightweight age-only SOPS YAML
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/minisops-qualification"
+          mkdir -p "$root"
+          cd "$root"
+          go mod init smoke-minisops-qualification
+          go get github.com/guettli/minisops@a76da05a234b853ade16a4898fef854eb9fad844
+          cat > main.go <<'EOF'
+          package main
+
+          import (
+              "bytes"
+              "fmt"
+              "os"
+
+              "filippo.io/age"
+              "github.com/guettli/minisops"
+          )
+
+          func main() {
+              identity, err := age.GenerateX25519Identity()
+              if err != nil { panic(err) }
+              plain := []byte("data:
+  access_token: synthetic-access
+  refresh_token: synthetic-refresh
+")
+              encrypted, err := minisops.EncryptYAML(plain, minisops.EncryptOptions{
+                  Recipients: []string{identity.Recipient().String()},
+              })
+              if err != nil { panic(err) }
+              if bytes.Contains(encrypted, []byte("synthetic-access")) ||
+                  bytes.Contains(encrypted, []byte("synthetic-refresh")) {
+                  panic("plaintext appeared in minisops ciphertext")
+              }
+              if err := os.WriteFile("credentials.sops.yaml", encrypted, 0600); err != nil { panic(err) }
+              decrypted, err := minisops.DecryptYAML(encrypted, identity)
+              if err != nil { panic(err) }
+              if !bytes.Equal(decrypted, plain) { panic("minisops round trip mismatch") }
+              fmt.Println("minisops age-only SOPS YAML round trip passed")
+          }
+          EOF
+          test -z "$(grep -R 'github.com/getsops/sops/v3' . --include='*.go' || true)"
+          go run .
