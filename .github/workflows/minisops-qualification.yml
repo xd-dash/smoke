@@ -1,14 +1,6 @@
 name: minisops-age-qualification
 
-on:
-  push:
-    branches:
-      - main
-      - integration-test-treespace
-  pull_request:
-    paths:
-      - ".github/workflows/minisops-qualification.yml"
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 
 permissions:
   contents: read
@@ -23,7 +15,6 @@ jobs:
           go-version: "1.26.x"
           cache: false
       - name: Qualify lightweight age-only SOPS YAML
-        shell: bash
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/minisops-qualification"
@@ -48,10 +39,7 @@ jobs:
               if err != nil {
                   panic(err)
               }
-              plain := []byte(`data:
-  access_token: synthetic-access
-  refresh_token: synthetic-refresh
-`)
+              plain := []byte("data:\n  access_token: synthetic-access\n  refresh_token: synthetic-refresh\n")
               encrypted, err := minisops.EncryptYAML(plain, minisops.EncryptOptions{
                   Recipients: []string{identity.Recipient().String()},
               })
