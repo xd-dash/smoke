@@ -138,3 +138,13 @@ func TestDeviceAuthToGitBackedSOPSStore(t *testing.T) {
   }
  }
 }
+
+
+func TestDeviceAuthorizationTimeoutHasFiveMinuteFloor(t *testing.T) {
+ if got := deviceAuthorizationTimeout(120); got != 5*time.Minute {
+  t.Fatalf("timeout for 120 seconds = %s, want 5m", got)
+ }
+ if got := deviceAuthorizationTimeout(900); got != 15*time.Minute {
+  t.Fatalf("timeout for 900 seconds = %s, want 15m", got)
+ }
+}
