@@ -214,6 +214,6 @@ smoke env
     = which Go workspace/modules/tools are active while Smoke is used
 ```
 
-For example, an installed Smoke composition may include Logmash, while `infra` and `dev` environments expose different project modules and different Go tools. An environment cannot make a command available if that command was not compiled into the Smoke executable it starts.
+For example, an installed Smoke composition may explicitly include Logmash, while the minimal core composition includes no optional commands. `infra` and `dev` environments can expose different project modules and different Go tools. An environment cannot make a command available if that command was not compiled into the Smoke executable it starts.
 
 This preserves import-time composition and keeps workspace selection out of the provider/runtime transport layer.

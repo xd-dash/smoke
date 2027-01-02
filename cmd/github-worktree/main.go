@@ -23,7 +23,8 @@ func run(ctx context.Context, args []string) error {
 	}
 	fs := flag.NewFlagSet("github-worktree seed", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
-	repository := fs.String("repository", "", "GitHub repository in owner/name form")
+	local := fs.Bool("local", false, "use a local Git checkout instead of GitHub")
+	repository := fs.String("repository", "", "GitHub owner/name or local checkout path")
 	sha := fs.String("sha", "", "exact 40-character commit SHA")
 	roleRef := fs.String("role-ref", "", "optional branch used only for provenance")
 	destination := fs.String("destination", "", "destination for detached worktree")
@@ -40,6 +41,7 @@ func run(ctx context.Context, args []string) error {
 		token = os.Getenv(*tokenEnv)
 	}
 	result, err := ghxdworktree.Seed(ctx, ghxdworktree.Options{
+		Local:              *local,
 		Repository:         *repository,
 		SHA:                *sha,
 		RoleRef:            *roleRef,
@@ -57,5 +59,5 @@ func run(ctx context.Context, args []string) error {
 }
 
 func usage() error {
-	return fmt.Errorf("usage: github-worktree seed --repository <owner/name> --sha <40-char-sha> --destination <path> [--role-ref <branch>] [--object-root <path>] [--token-env <name>]")
+	return fmt.Errorf("usage: github-worktree seed [--local] --repository <owner/name|path> --sha <40-char-sha> --destination <path> [--role-ref <branch>] [--object-root <path>] [--token-env <name>]")
 }

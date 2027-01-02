@@ -9,6 +9,7 @@ import (
  "os"
  "os/signal"
  "syscall"
+ "time"
 
  "github.com/xd-dash/smoke/command"
 )
@@ -21,6 +22,8 @@ func Run(args []string) error {
  case "auth":
   ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
   defer stop()
+  ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+  defer cancel()
   return bootstrapGitHubToken(ctx)
  case "status":
   return checkEncryptedCredential(context.Background())

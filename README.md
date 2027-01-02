@@ -8,7 +8,7 @@
 
 `smoke` is a self-composed Go executable. Optional commands and providers are linked into the `smoke` binary by importing their Go packages into a tiny local composition program and rebuilding that program with the system Go toolchain.
 
-The default composition includes Logmash directly. There is no separate `logmash` executable to resolve or install.
+The core composition contains no optional commands by default. Logmash, SOPS/age, and GHXD are added explicitly through Go composition and rebuilt into the selected Smoke binary. There is no separate `logmash` executable to resolve or install.
 
 The repository maintenance contract lives in [`SMOKE_IDIOMS.md`](./SMOKE_IDIOMS.md). The README describes user-facing behavior; the idiom file records the architectural invariants future changes should preserve.
 
@@ -26,7 +26,7 @@ package main
 import (
     "os"
 
-    _ "github.com/xd-dash/smoke/cmd/logmash"
+    // Optional packages are added to the generated composition.
     "github.com/xd-dash/smoke/smokeapp"
 )
 
@@ -44,7 +44,7 @@ Smoke requires a preinstalled Go toolchain for recomposition.
 The local desired composition is stored as a list of Go import paths. By default it contains:
 
 ```text
-github.com/xd-dash/smoke/cmd/logmash
+(empty by default; add packages explicitly with `smoke compose add`)
 ```
 
 Inspect it with:
