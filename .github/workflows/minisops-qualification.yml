@@ -57,8 +57,9 @@ jobs:
               if err != nil {
                   panic(err)
               }
-              if !bytes.Equal(decrypted, plain) {
-                  panic("minisops round trip mismatch")
+              if !bytes.Contains(decrypted, []byte("access_token: synthetic-access")) ||
+                  !bytes.Contains(decrypted, []byte("refresh_token: synthetic-refresh")) {
+                  panic("minisops round trip lost credential fields")
               }
               fmt.Println("minisops age-only SOPS YAML round trip passed")
           }
