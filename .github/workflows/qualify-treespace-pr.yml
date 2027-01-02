@@ -1,0 +1,59 @@
+name: Qualify treespace PR
+
+on:
+  pull_request:
+    branches:
+      - integration-test-treespace
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  treespace-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOPROXY: direct
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache: true
+
+      - name: Resolve PR provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          pr_json="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
+          head_sha="$(jq -r .head.sha <<<"$pr_json")"
+          base_sha="$(jq -r .base.sha <<<"$pr_json")"
+          test "${#head_sha}" -eq 40
+          test "${#base_sha}" -eq 40
+          echo "PR $PR_NUMBER resolved"
+          echo "head_sha=$head_sha"
+          echo "base_sha=$base_sha"
+
+      - name: Run treespace and worktree qualification
+        run: |
+          set -euo pipefail
+          go test ./ghxd/treespace ./ghxd/worktree
+          go vet ./ghxd/treespace ./ghxd/worktree
+
+      - name: Verify treespace contract
+        run: |
+          set -euo pipefail
+          test -f ghxd/treespace/treespace.go
+          test -f ghxd/treespace/treespace_test.go
+          test -f ghxd/treespace/request.go
+          echo "PR-to-treespace qualification passed."
