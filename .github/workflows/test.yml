@@ -103,10 +103,10 @@ jobs:
           func main() {
               identity, err := age.GenerateX25519Identity()
               if err != nil { panic(err) }
-              plain := []byte("data:
+              plain := []byte(`data:
   access_token: synthetic-access
   refresh_token: synthetic-refresh
-")
+`)
               encrypted, err := minisops.EncryptYAML(plain, minisops.EncryptOptions{
                   Recipients: []string{identity.Recipient().String()},
               })
