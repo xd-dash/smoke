@@ -41,6 +41,14 @@ var accessTokenEndpoint = "https://github.com/login/oauth/access_token"
 
 const defaultDeviceAuthorizationTimeout = 5 * time.Minute
 
+func deviceAuthorizationTimeout(expiresIn int) time.Duration {
+ timeout := time.Duration(expiresIn) * time.Second
+ if timeout < defaultDeviceAuthorizationTimeout {
+  return defaultDeviceAuthorizationTimeout
+ }
+ return timeout
+}
+
 func requestOAuth(ctx context.Context, endpoint string, form url.Values, value any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
 	if err != nil {
@@ -95,10 +103,7 @@ func bootstrapGitHubToken(ctx context.Context) error {
 	}
 	fmt.Printf("Authorize GitHub at %s using code %s\n", device.VerificationURI, device.UserCode)
 	fmt.Println("A token will be encrypted locally; no token material is printed.")
-	deviceTimeout := time.Duration(device.ExpiresIn) * time.Second
-	if deviceTimeout < defaultDeviceAuthorizationTimeout {
-		deviceTimeout = defaultDeviceAuthorizationTimeout
-	}
+	deviceTimeout := deviceAuthorizationTimeout(device.ExpiresIn)
 	deadlineCtx, cancel := context.WithTimeout(ctx, deviceTimeout)
 	defer cancel()
 	for {
